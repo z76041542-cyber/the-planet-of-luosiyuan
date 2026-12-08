@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="the planet of luosiyuan · 花海 · 罗思源的小星球">
+<title>The Planet of Luosiyuan</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Layout: one-screen paper-cut night sky; a grassy half planet at the bottom, each section is a small planet marked by an object; content opens on a paper card */
+:root {
+  --sky-0: #1A1644;
+  --paper: #FFF6E8;
+  --paper-edge: #E8D6B8;
+  --ink: #3A2A3F;
+  --ink-soft: #7A6670;
+  --rose: #E0526B;
+  --gold: #F2C25E;
+  --sea: #8FC9D9;
+  --font-display: "ZCOOL KuaiLe", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--sky-0); color: var(--paper); font-family: var(--font-body); overflow: hidden; transition: background 1.2s; }
+body.bday { background: #3A2266; }
+.stage { position: relative; height: 100%; overflow: hidden; }
+#stars, #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.cut { filter: drop-shadow(0 5px 0 rgba(10, 6, 36, .42)); }
+.cut-s { filter: drop-shadow(0 3px 0 rgba(10, 6, 36, .38)); }
+.hot { cursor: pointer; outline: none; }
+.lift { transition: transform .25s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+.hot:hover .lift { transform: translateY(-6px) scale(1.04); }
+.hot:focus-visible .lift { filter: drop-shadow(0 0 7px #FFE7A3); }
+.tail { transform-box: fill-box; transform-origin: 0% 100%; animation: wag 1.6s ease-in-out infinite; }
+#huahai:hover .tail, #huahai.happy .tail { animation-duration: .35s; }
+@keyframes wag { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+.tw { animation: twinkle 3s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .95; } 50% { opacity: .25; } }
+.grow { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .9s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes grow { from { transform: scale(0); } to { transform: scale(1); } }
+.rose > g { transition: transform .8s cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 50% 100%; }
+body.bday .rose > g { transform: scale(1.3); }
+.orbit { transform-box: view-box; animation: spin 14s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.dim { filter: brightness(.82) saturate(.85); }
+.swing { transform-box: view-box; transform-origin: 0 30px; animation: swing 3.2s ease-in-out infinite; }
+@keyframes swing { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.flicker { animation: flicker 4s ease-in-out infinite; }
+@keyframes flicker { 0%,100% { opacity: .9; } 50% { opacity: .55; } }
+.bubble text { font-family: var(--font-display); font-size: 30px; fill: var(--ink); }
+
+.hud { position: absolute; inset: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding-block: calc(14px + env(safe-area-inset-top, 0px)) 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.brand { font-family: "Fredoka", var(--font-display); font-weight: 600; font-size: clamp(30px, 4.6vw, 46px); line-height: .95; letter-spacing: .01em; color: var(--paper); text-shadow: 0 3px 0 rgba(10,6,36,.5); }
+.brand .eyebrow { display: block; font-weight: 500; font-size: .4em; letter-spacing: .12em; color: #FFE7A3; margin-bottom: 2px; }
+.brand small { display: block; font-family: var(--font-body); font-size: 12px; letter-spacing: .08em; color: #C9C0EA; margin-top: 8px; text-shadow: none; }
+.hud-right { display: flex; align-items: center; gap: 10px; }
+.music { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 var(--paper-edge), 0 8px 0 rgba(10,6,36,.35); }
+.music:active { transform: translateY(3px); }
+.music:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.music.on { background: var(--gold); color: #5A3E0E; box-shadow: 0 4px 0 #C2913A, 0 8px 0 rgba(10,6,36,.35); }
+.music.on svg { animation: bob 1.3s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-2px); } }
+@media (max-width: 440px) { .hud { flex-wrap: nowrap; } .hud-right { flex-direction: column-reverse; align-items: flex-end; gap: 12px; } .count { font-size: 12px; padding: 7px 10px; white-space: nowrap; } .count b { font-size: 21px; } .music { width: 40px; height: 40px; } }
+.count { background: var(--paper); color: var(--ink); border-radius: 12px; padding: 8px 14px; box-shadow: 0 4px 0 var(--paper-edge), 0 8px 0 rgba(10,6,36,.35); font-size: 13px; transform: rotate(-2deg); }
+.count b { font-family: var(--font-display); font-weight: 400; font-size: 26px; color: var(--rose); margin: 0 4px; font-variant-numeric: tabular-nums; }
+.corner { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; cursor: pointer; font: 500 13px var(--font-body); color: var(--ink); }
+.bday-btn { right: max(16px, env(safe-area-inset-right, 0px)); background: var(--gold); border-radius: 999px; padding: 9px 16px; box-shadow: 0 4px 0 #C2913A; }
+.help-btn { left: max(16px, env(safe-area-inset-left, 0px)); width: 40px; height: 40px; border-radius: 50%; background: var(--paper); font: 400 22px var(--font-display); box-shadow: 0 4px 0 var(--paper-edge); }
+.help-btn[aria-pressed="true"] { background: var(--sea); box-shadow: 0 4px 0 #5E9FB1; }
+.corner:active { transform: translateY(3px); }
+.corner:focus-visible, .sheet button:focus-visible, .sheet input:focus-visible, .sheet textarea:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.banner { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%) rotate(-3deg); font-family: var(--font-display); font-size: clamp(28px, 6vw, 56px); color: var(--paper); text-shadow: 0 4px 0 var(--rose), 0 8px 0 rgba(10,6,36,.4); white-space: nowrap; pointer-events: none; }
+.toast { position: absolute; left: 50%; top: calc(96px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: rgba(255,246,232,.95); color: var(--ink); padding: 9px 16px; border-radius: 999px; font-size: 13px; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 4px 0 rgba(10,6,36,.35); transition: opacity .3s; opacity: 0; pointer-events: none; }
+
+.tags { position: absolute; inset: 0; pointer-events: none; }
+.tag { position: absolute; transform: translate(-50%, -100%) rotate(-2deg); background: var(--paper); color: var(--ink); font-family: var(--font-display); font-size: 17px; white-space: nowrap; padding: 4px 12px; border-radius: 999px; box-shadow: 0 3px 0 var(--paper-edge), 0 6px 0 rgba(10,6,36,.3); opacity: 0; transition: opacity .25s; }
+.tag.on { opacity: 1; }
+
+.sheet-wrap[hidden], .banner[hidden] { display: none !important; }
+.sheet-wrap { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(14, 10, 40, .55); padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { position: relative; width: 100%; max-width: 560px; max-height: min(80vh, 700px); overflow: auto; background: var(--paper); color: var(--ink); border-radius: 20px; padding: 26px 24px 24px; box-sizing: border-box;
+  box-shadow: 0 6px 0 var(--paper-edge), 0 12px 0 #CDB894, 0 20px 30px rgba(0,0,0,.35); animation: pop .35s cubic-bezier(.3,1.4,.5,1); }
+@keyframes pop { from { transform: translateY(30px) scale(.94); opacity: 0; } }
+.sheet h2 { font-family: var(--font-display); font-weight: 400; font-size: 30px; margin: 0; text-wrap: balance; display: flex; align-items: center; gap: 10px; }
+.sheet h2 img { width: 44px; height: 44px; object-fit: contain; }
+.sheet .sub { color: var(--ink-soft); font-size: 14px; margin: 6px 0 18px; }
+.stamp { display: inline-block; font-size: 11px; letter-spacing: .08em; color: var(--rose); border: 1.5px dashed var(--rose); border-radius: 6px; padding: 2px 7px; transform: rotate(-3deg); margin-bottom: 10px; }
+.close { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--paper-edge); color: var(--ink); font-size: 20px; cursor: pointer; }
+.list { display: grid; gap: 12px; }
+.card { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 3px 0 var(--paper-edge); min-width: 0; }
+.card h3 { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+.card p { font-size: 13px; color: var(--ink-soft); margin: 0; line-height: 1.6; }
+.ticket { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; border: 2px dashed #E7B5C3; }
+.ticket .go { font-size: 12px; color: var(--rose); white-space: nowrap; border-left: 2px dashed #E7B5C3; padding-left: 12px; }
+.season { font-family: var(--font-display); font-size: 18px; color: #A2657E; margin: 6px 0 -2px; }
+.profile { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: start; margin-bottom: 14px; }
+.profile img { width: 110px; height: auto; }
+.kv { display: grid; grid-template-columns: 64px 1fr; gap: 8px 10px; font-size: 14px; margin: 0; min-width: 0; }
+.kv dt { color: var(--ink-soft); }
+.kv dd { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: #FCE3EA; color: #8C3B55; border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+.chip:nth-child(3n+2) { background: #E2EEF7; color: #2E5A78; }
+.chip:nth-child(3n) { background: #FBEFCB; color: #7A5715; }
+.timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 3px dotted var(--gold); display: grid; gap: 14px; }
+.timeline li { position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -27px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 2px 0 #C2913A; }
+.live { display: inline-flex; align-items: center; gap: 8px; background: #FBEFCB; color: #7A5715; padding: 5px 12px; border-radius: 999px; font-size: 13px; margin-bottom: 14px; }
+.live::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #E8A13A; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.thumb { aspect-ratio: 16 / 9; max-width: 100%; border-radius: 8px; background: repeating-linear-gradient(135deg, #EDE3F7 0 10px, #E3D7F0 10px 20px); margin-bottom: 8px; }
+.letter { border-top: 6px solid #F3A9BE; }
+.quote { font-family: var(--font-display); font-size: 26px; line-height: 1.5; text-align: center; padding: 18px 6px 8px; }
+form { display: grid; gap: 10px; margin-top: 18px; }
+label { font-size: 13px; color: var(--ink-soft); }
+input[type=text], textarea { width: 100%; box-sizing: border-box; font: 15px var(--font-body); color: var(--ink); background: #fff; border: 2px solid var(--paper-edge); border-radius: 10px; padding: 10px 12px; }
+textarea { min-height: 84px; resize: vertical; }
+.conchs { display: flex; gap: 10px; }
+.conchs input { position: absolute; opacity: 0; }
+.conchs label span { display: block; width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+.conchs input:checked + span { border-color: var(--ink); }
+.conchs input:focus-visible + span { outline: 3px solid var(--sea); }
+.err { color: #C0392B; font-size: 13px; min-height: 1em; margin: 0; }
+.submit { font: 500 15px var(--font-body); background: var(--rose); color: #fff; border: 0; border-radius: 999px; padding: 11px 18px; cursor: pointer; box-shadow: 0 4px 0 #A83750; }
+.submit:active { transform: translateY(3px); box-shadow: 0 1px 0 #A83750; }
+.wish { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+.wish i { width: 26px; height: 26px; border-radius: 50%; margin-top: 2px; }
+@media (max-width: 420px) { .profile { grid-template-columns: 80px 1fr; } .profile img { width: 80px; } }
+@media (prefers-reduced-motion: reduce) {
+  .tail, .tw, .orbit, .grow, .sheet, .flicker, .swing, .music.on svg { animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <svg id="stars" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <svg id="scene" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMax meet" overflow="visible" role="img" aria-label="罗思源的星球：夜空下半颗长满草的小星球，海大王坐在上面；四周的小星球上分别放着奖杯、小电视、路灯和邮筒">
+    <g id="far"></g>
+    <g id="orbs"></g>
+    <g id="mid"></g>
+    <g id="near"></g>
+  </svg>
+  <div class="grain"></div>
+  <div class="tags" id="tags" aria-hidden="true"></div>
+
+  <div class="hud">
+    <div class="brand"><span class="eyebrow">the planet of</span>luosiyuan<small>花海 · 罗思源的小星球</small></div>
+    <div class="hud-right">
+      <button class="music" id="musicBtn" type="button" aria-pressed="false" aria-label="播放背景音乐">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 17.5V5.5l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.5" fill="currentColor"/><circle cx="16.5" cy="15.5" r="2.5" fill="currentColor"/></svg>
+      </button>
+      <div class="count" id="count">距离 3月5日 还有<b id="days">--</b>天</div>
+    </div>
+  </div>
+  <div class="banner" id="banner" hidden>生日快乐，耶耶！</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="corner help-btn" id="helpBtn" type="button" aria-pressed="false" aria-label="显示所有名字">?</button>
+  <button class="corner bday-btn" id="bdayBtn" type="button" aria-pressed="false">预览 3.5 生日模式</button>
+
+  <div class="sheet-wrap" id="sheetWrap" hidden>
+    <section class="sheet" id="sheet" role="dialog" aria-modal="true">
+      <button class="close" id="closeBtn" type="button" aria-label="合上">×</button>
+      <div id="sheetBody"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const IMG = {
+  smile: "hh-smile.webp", yeah: "hh-yeah.webp", cheer: "hh-cheer.webp", sleep: "hh-sleep.webp",
+  tail: "tail.webp", dog: "dog.webp", trophy: "trophy.webp", tv: "tv.webp",
+  lampOn: "lamp-on.webp", lampOff: "lamp-off.webp", mic: "mic.webp", mailbox: "mailbox.webp",
+  conch: "conch.webp", rose: "rose.webp"
+};
+Object.values(IMG).forEach(src => { const i = new Image(); i.src = src; });
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function pic(src, x, y, w, h, parent, cls) {
+  return el("image", { href: src, x, y, width: w, height: h, class: cls || "" }, parent);
+}
+function blob(cx, cy, r, amp, freq, ph, steps = 200) {
+  let d = "";
+  for (let i = 0; i <= steps; i++) {
+    const a = i / steps * Math.PI * 2;
+    const rr = r + amp * Math.sin(freq * a + ph) + amp * .4 * Math.sin((freq * 2 + 1) * a + ph * 1.7);
+    d += (i ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1);
+  }
+  return d + "Z";
+}
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const PC = { x: 500, y: 1150, r: 520 };
+const surf = x => PC.y - Math.sqrt(PC.r * PC.r - (x - PC.x) ** 2);
+const tilt = x => Math.asin((x - PC.x) / PC.r) * 180 / Math.PI;
+const hour = new Date().getHours();
+const night = hour < 7;
+
+/* sky: layered paper night */
+const stars = $("stars");
+const skyFar = el("g", {}, stars), skyMid = el("g", {}, stars), skyNear = el("g", {}, stars);
+function hills(y0, amp, step, ph) {
+  let d = `M-60 1060 L-60 ${y0}`;
+  for (let x = -60; x <= 1060; x += step) {
+    const y = y0 + Math.sin(x / step * 1.3 + ph) * amp + Math.sin(x / step * .55 + ph * 2) * amp * .6;
+    d += ` Q${x + step / 2} ${(y - amp * .8).toFixed(1)} ${x + step} ${y.toFixed(1)}`;
+  }
+  return d + " L1060 1060Z";
+}
+/* milky way: soft paper strips on a diagonal */
+const mw = el("g", { transform: "rotate(-17 500 300)" }, skyFar);
+el("path", { d: hills(250, 22, 120, 1) + "", fill: "#2A2561", opacity: 0 }, mw);
+[[270, 70, "#2C2766", .75], [282, 44, "#353078", .6], [292, 22, "#433C8C", .45]].forEach(([y, h, f, o], i) => {
+  let top = "", bot = "";
+  for (let x = -200; x <= 1200; x += 40) {
+    top += `${x === -200 ? "M" : "L"}${x} ${(y - h / 2 + Math.sin(x / 90 + i) * 9 + Math.sin(x / 37 + i * 2) * 4).toFixed(1)}`;
+  }
+  for (let x = 1200; x >= -200; x -= 40) {
+    bot += `L${x} ${(y + h / 2 + Math.sin(x / 80 + i * 3) * 9 + Math.sin(x / 41 + i) * 4).toFixed(1)}`;
+  }
+  el("path", { d: top + bot + "Z", fill: f, opacity: o }, mw);
+});
+for (let i = 0; i < 160; i++) {
+  const x = -200 + rnd() * 1400, g = (rnd() + rnd() + rnd() - 1.5) * 50;
+  el("circle", { cx: x.toFixed(1), cy: (286 + g).toFixed(1), r: (rnd() * .9 + .4).toFixed(2), fill: "#EDE6FF", opacity: (.4 + rnd() * .5).toFixed(2) }, mw);
+}
+/* far tiny stars */
+for (let i = 0; i < 230; i++) {
+  const c = el("circle", { cx: (rnd() * 1000).toFixed(1), cy: (rnd() * 820).toFixed(1), r: (rnd() * .7 + .4).toFixed(2), fill: "#E3DCFF", opacity: (.35 + rnd() * .45).toFixed(2) }, skyFar);
+  if (rnd() > .8) { c.classList.add("tw"); c.style.animationDelay = (rnd() * 3).toFixed(2) + "s"; }
+}
+/* horizon: layered paper hills, lighter toward the front */
+[[640, 26, 150, 0, "#221C55"], [730, 22, 120, 2, "#2A2363"], [820, 18, 100, 4, "#332B71"], [900, 14, 90, 5, "#3C337E"]].forEach(([y, a, st, ph, f]) => {
+  el("path", { d: hills(y, a, st, ph), fill: f, style: "filter: drop-shadow(0 -4px 0 rgba(8,5,30,.35))" }, skyFar);
+});
+/* mid stars */
+for (let i = 0; i < 70; i++) {
+  const c = el("circle", { cx: (rnd() * 1000).toFixed(1), cy: (rnd() * 700).toFixed(1), r: (rnd() * .9 + 1.1).toFixed(2), fill: "#FFE7A3" }, skyMid);
+  if (rnd() > .45) { c.classList.add("tw"); c.style.animationDelay = (rnd() * 3).toFixed(2) + "s"; }
+}
+/* near paper stars */
+const star4 = (x, y, s) => `M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z`;
+const star5 = (x, y, s) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .45 : s; d += (i ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); } return d + "Z"; };
+[[90, 120, 9, 4], [430, 60, 7, 4], [600, 210, 6, 5], [940, 90, 10, 4], [60, 470, 7, 5], [960, 330, 8, 4], [330, 520, 6, 4], [700, 520, 7, 5], [520, 130, 5, 5], [250, 330, 6, 4]].forEach(([x, y, sz, k]) => {
+  const p = el("path", { d: k === 4 ? star4(x, y, sz) : star5(x, y, sz * .9), fill: "#FFF3C8", class: "tw", style: "filter: drop-shadow(0 2px 0 rgba(8,5,30,.5))" }, skyNear);
+  p.style.animationDelay = (rnd() * 3).toFixed(2) + "s";
+  p.style.animationDuration = (2.5 + rnd() * 2.5).toFixed(2) + "s";
+});
+
+const far = $("far"), mid = $("mid"), near = $("near");
+
+/* paper clouds: rounded tops, flat bottoms, two sheets each */
+function cloud(parent, x, y, w, back, front, flip) {
+  const g = el("g", { class: "cut-s", transform: `translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`, "pointer-events": "none" }, parent);
+  const sheet = (dx, dy, k, fill) => {
+    const s = el("g", { transform: `translate(${dx} ${dy})` }, g);
+    const bumps = [[-.38, .2], [-.18, .3], [.06, .36], [.28, .25], [.42, .16]];
+    bumps.forEach(([bx, br]) => el("circle", { cx: bx * w * k, cy: -br * w * k * .55, r: br * w * k * .55, fill }, s));
+    el("rect", { x: -.5 * w * k, y: -.12 * w * k, width: w * k, height: .12 * w * k, rx: .06 * w * k, fill }, s);
+  };
+  sheet(-w * .08, -w * .05, 1, back);
+  sheet(w * .06, 0, .82, front);
+  return g;
+}
+cloud(far, 130, 690, 300, "#2E2870", "#3A3383");
+cloud(far, 880, 660, 280, "#2E2870", "#3A3383", true);
+cloud(far, 360, 420, 170, "#272160", "#2F2A6E", true);
+cloud(far, 680, 330, 150, "#272160", "#2F2A6E");
+
+/* hotspots registry for name tags */
+const HOT = [];
+const tagsBox = $("tags");
+function register(node, name, onClick) {
+  node.setAttribute("class", "hot");
+  node.setAttribute("tabindex", 0);
+  node.setAttribute("role", "button");
+  node.setAttribute("aria-label", name);
+  const t = document.createElement("span");
+  t.className = "tag"; t.textContent = name; tagsBox.appendChild(t);
+  const h = { node, tag: t, hover: false };
+  HOT.push(h);
+  node.addEventListener("pointerenter", () => { h.hover = true; refreshTags(); });
+  node.addEventListener("pointerleave", () => { h.hover = false; refreshTags(); });
+  node.addEventListener("focus", () => { h.hover = true; refreshTags(); });
+  node.addEventListener("blur", () => { h.hover = false; refreshTags(); });
+  node.addEventListener("click", onClick);
+  return h;
+}
+let showAll = false;
+function placeTag(h) {
+  const r = h.node.getBoundingClientRect();
+  h.tag.style.left = (r.left + r.width / 2) + "px";
+  h.tag.style.top = (r.top - 6) + "px";
+}
+function refreshTags() {
+  HOT.forEach(h => {
+    const on = (showAll || h.hover) && getComputedStyle(h.node).opacity !== "0";
+    if (on) placeTag(h);
+    h.tag.classList.toggle("on", on);
+  });
+}
+
+let liveOn = true;
+let lampImg, P_lamp;
+/* section planets: staggered depth, objects interacting with planets */
+const planets = {};
+const orbs = $("orbs");
+function makePlanet(key, name, o) {
+  const pos = el("g", {}, orbs);
+  const bob = el("g", {}, pos);
+  const lift = el("g", { class: "lift" + (o.depth < .6 ? " dim" : "") }, bob);
+  const back = el("g", {}, lift);
+  const body = el("g", { class: o.depth < .6 ? "cut-s" : "cut" }, lift);
+  const r = o.r, c = o.colors;
+  el("path", { d: blob(0, 2, r + 4, 1, 4, 1), fill: c[0] }, body);
+  el("path", { d: blob(-2, -1, r, 1, 4, 2), fill: c[1] }, body);
+  el("path", { d: blob(-r * .1, -r * .14, r * .82, 1, 3, 3), fill: c[2] }, body);
+  el("ellipse", { cx: r * .3, cy: r * .35, rx: r * .2, ry: r * .09, fill: c[0], opacity: .6 }, body);
+  el("ellipse", { cx: -r * .42, cy: r * .1, rx: r * .13, ry: r * .06, fill: c[0], opacity: .6 }, body);
+  const front = el("g", {}, lift);
+  const P = { key, pos, bob, r, depth: o.depth, phase: Math.random() * 6, back, front };
+  o.draw(back, front, P);
+  planets[key] = P;
+  register(pos, name, () => openSheet(key, pos));
+  return P;
+}
+/* place an image sticking out of the planet surface at angle a (deg), sunk in by `sink` */
+function stickOut(parent, src, r, a, w, h, sink) {
+  const rad = a * Math.PI / 180, d = r - sink;
+  const g = el("g", { transform: `translate(${(Math.cos(rad) * d).toFixed(1)} ${(Math.sin(rad) * d).toFixed(1)}) rotate(${a + 90})` }, parent);
+  pic(src, -w / 2, -h, w, h, g, "cut-s");
+  return g;
+}
+makePlanet("honor", "荣誉", { r: 62, depth: 1, colors: ["#D89A3A", "#E8AE45", "#F2C25E"], draw(back, front) {
+  stickOut(back, IMG.trophy, 62, -118, 100, 85, 20);
+  el("path", { d: star4(52, -46, 9), fill: "#FFE7A3", class: "tw" }, front);
+  el("path", { d: star4(70, -20, 5), fill: "#FFE7A3", class: "tw" }, front);
+  el("path", { d: star4(-74, 24, 6), fill: "#FFE7A3", class: "tw" }, front);
+} });
+makePlanet("match", "比赛回放", { r: 44, depth: .75, colors: ["#C25E80", "#D9708F", "#E88AA8"], draw(back, front, P) {
+  el("path", { d: "M-86 4 A86 20 0 0 1 86 4", stroke: "#F7C4D4", "stroke-width": 7, fill: "none" }, back);
+  el("path", { d: "M-86 4 A86 20 0 0 0 86 4", stroke: "#FBD7E2", "stroke-width": 7, fill: "none", class: "cut-s" }, front);
+  P.tv = el("g", {}, front);
+  P.tvImg = pic(IMG.tv, -30, -60, 56, 61, P.tv, "cut-s");
+  P.tvGlow = el("rect", { x: -18, y: -38, width: 27, height: 19, rx: 5, fill: "#FFF3C8", class: "flicker", opacity: .8 }, P.tv);
+  P.theta = 1.2;
+} });
+makePlanet("live", "直播", { r: 32, depth: .45, colors: ["#4F9786", "#6FB0A0", "#8FC9B8"], draw(back) {
+  P_lamp = stickOut(back, IMG.lampOn, 32, -58, 56, 82, 10);
+  lampImg = P_lamp.querySelector("image");
+  stickOut(back, IMG.mic, 32, -138, 26, 41, 8);
+} });
+makePlanet("weibo", "微博", { r: 40, depth: .85, colors: ["#C9708A", "#E28EA6", "#F3A9BE"], draw(back, front) {
+  const sw = el("g", { class: "swing" }, back);
+  el("path", { d: "M0 30 C6 46 -6 58 0 72", stroke: "#FFF6E8", "stroke-width": 2.5, fill: "none", "stroke-linecap": "round" }, sw);
+  el("circle", { cx: 0, cy: 74, r: 3, fill: "#FFF6E8" }, sw);
+  pic(IMG.mailbox, -21, 74, 42, 79, sw, "cut-s");
+  const o = el("g", { class: "orbit" }, front);
+  el("rect", { x: 46, y: -14, width: 20, height: 14, rx: 2, fill: "#FFF6E8", transform: "rotate(18 56 -7)" }, o);
+  el("path", { d: "M46 -14 L56 -6 L66 -14", stroke: "#F3A9BE", "stroke-width": 2, fill: "none", transform: "rotate(18 56 -7)" }, o);
+} });
+const fog = el("g", { "pointer-events": "none" }, orbs);
+cloud(fog, 10, 0, 130, "#2E2870", "#3A3383");
+
+/* comet: quotes */
+const comet = el("g", {}, mid);
+const cometLift = el("g", { class: "lift" }, comet);
+el("path", { d: "M8 -6 Q90 -10 150 -24 Q100 2 8 8Z", fill: "#BFE6F5", opacity: .7 }, cometLift);
+el("path", { d: "M8 -4 Q70 -6 120 -14 Q80 2 8 5Z", fill: "#E6F7FD" }, cometLift);
+el("path", { d: blob(0, 0, 15, .8, 4, 1), fill: "#FFFFFF", class: "cut-s" }, cometLift);
+register(comet, "语录", () => { stopComet(); openSheet("quote", comet); });
+
+/* the planet: layered paper with a grass cap */
+const pl = el("g", { class: "cut" }, near);
+el("path", { d: blob(500, 1162, 548, 5, 18, 0), fill: "#A9643F" }, pl);
+el("path", { d: blob(500, 1156, 534, 4, 22, 1), fill: "#C98457" }, pl);
+el("path", { d: blob(500, 1150, 520, 3, 34, 2), fill: "#6FA866" }, pl);
+el("path", { d: blob(500, 1158, 514, 3, 40, 3), fill: "#8CC27C" }, pl);
+el("path", { d: blob(500, 1150 + 26, 500, 4, 24, 4), fill: "#A9D492", opacity: 0 }, pl);
+el("path", { d: blob(500, 1186, 498, 5, 20, 5), fill: "#E9A56F" }, pl);
+el("path", { d: blob(500, 1194, 490, 3, 26, 6), fill: "#F1C08F", stroke: "#FBDDB5", "stroke-width": 3 }, pl);
+el("path", { d: blob(500, 1230, 440, 7, 9, .5), fill: "#EBB27D" }, pl);
+el("path", { d: blob(500, 1262, 394, 7, 7, 1.2), fill: "#E3A46F" }, pl);
+[[300, 770, 20], [445, 752, 14], [600, 776, 22], [735, 748, 13], [210, 800, 16], [830, 790, 18]].forEach(([x, y, r]) => {
+  el("ellipse", { cx: x, cy: y, rx: r, ry: r * .42, fill: "#C98457" }, pl);
+  el("ellipse", { cx: x - 2, cy: y - 2, rx: r * .7, ry: r * .26, fill: "#D9955F" }, pl);
+});
+
+/* surface details */
+const deco = el("g", { class: "cut-s" }, near);
+function onSurf(x, dy, parent) { return el("g", { transform: `translate(${x} ${surf(x) + dy}) rotate(${tilt(x)})` }, parent); }
+[250, 395, 560, 690, 785, 220, 830, 445].forEach(x => {
+  el("path", { d: "M-10 0 Q-12 -14 -4 -18 Q-4 -8 0 0Z M0 0 Q0 -20 6 -22 Q6 -8 8 0Z M6 0 Q14 -10 18 -8 Q12 -2 12 0Z", fill: "#5E9B5A" }, onSurf(x, 3, deco));
+});
+[[270, "#FFE7A3"], [372, "#FFFFFF"], [470, "#FFE7A3"], [585, "#FFFFFF"], [720, "#FFE7A3"], [815, "#FFFFFF"]].forEach(([x, c]) => {
+  const g = onSurf(x, 10, deco);
+  [[-4, 0], [4, -2], [0, -6]].forEach(([dx, dy]) => el("circle", { cx: dx, cy: dy, r: 3, fill: c }, g));
+});
+[[235, 1], [762, .8]].forEach(([x, s]) => {
+  const g = onSurf(x, 4, deco);
+  el("rect", { x: -4 * s, y: -16 * s, width: 8 * s, height: 16 * s, rx: 3, fill: "#FFF6E8" }, g);
+  el("path", { d: `M${-15 * s} ${-14 * s} Q0 ${-34 * s} ${15 * s} ${-14 * s}Z`, fill: "#E0526B" }, g);
+  el("circle", { cx: -5 * s, cy: -20 * s, r: 2.6 * s, fill: "#FFF6E8" }, g);
+  el("circle", { cx: 5 * s, cy: -22 * s, r: 2 * s, fill: "#FFF6E8" }, g);
+});
+[[330, 9], [345, 6], [670, 8]].forEach(([x, r]) => {
+  const g = onSurf(x, 6, deco);
+  el("ellipse", { cx: 0, cy: -r * .4, rx: r, ry: r * .7, fill: "#C9B9A8" }, g);
+  el("ellipse", { cx: -r * .25, cy: -r * .65, rx: r * .5, ry: r * .28, fill: "#E3D6C8" }, g);
+});
+
+const roseLayer = el("g", {}, near);
+function addRose(x, fresh) {
+  const g = el("g", { class: "rose", transform: `translate(${x} ${surf(x) + 6}) rotate(${tilt(x)})` }, roseLayer);
+  const inner = el("g", { class: "cut-s" + (fresh ? " grow" : "") }, g);
+  pic(IMG.rose, -14, -37, 28, 37, inner);
+}
+[300, 352, 412, 712, 752, 798].forEach(x => addRose(x, false));
+
+/* glass dome with conch */
+const DX = 640;
+const dome = el("g", { transform: `translate(${DX} ${surf(DX) + 6}) rotate(${tilt(DX)})` }, near);
+const domeLift = el("g", { class: "lift" }, dome);
+const dg = el("g", { class: "cut-s" }, domeLift);
+el("rect", { x: -50, y: -12, width: 100, height: 16, rx: 5, fill: "#B5835A" }, dg);
+el("rect", { x: -44, y: -18, width: 88, height: 8, rx: 3, fill: "#C99567" }, dg);
+pic(IMG.conch, -25, -74, 50, 57, domeLift, "cut-s");
+el("path", { d: "M-42 -16 Q-44 -98 0 -100 Q44 -98 42 -16Z", fill: "#CFEFFF", "fill-opacity": .18, stroke: "#E9F7FF", "stroke-width": 3 }, domeLift);
+el("path", { d: "M-28 -36 Q-30 -76 -6 -84", stroke: "#FFFFFF", "stroke-width": 5, fill: "none", "stroke-linecap": "round", opacity: .75 }, domeLift);
+el("circle", { cx: 0, cy: -104, r: 6, fill: "#E9F7FF" }, domeLift);
+register(dome, "小海螺 · 写祝福", () => openSheet("wish", dome));
+
+/* 海大王 */
+const hh = el("g", { id: "huahai", transform: `translate(500 ${surf(500) + 14})` }, near);
+const hl = el("g", { class: "lift" }, hh);
+el("ellipse", { cx: 0, cy: -2, rx: 88, ry: 12, fill: "#5E9B5A", opacity: .7 }, hl);
+pic(IMG.tail, 44, -132, 80, 90, hl, "tail cut-s");
+const hhImg = pic(night ? IMG.sleep : IMG.smile, -100, -249, 200, 249, hl, "cut-s");
+let face = night ? "sleep" : "smile";
+const setFace = f => { face = f; hhImg.setAttribute("href", IMG[f]); };
+register(hh, night ? "海大王（在睡觉）· 资料" : "海大王 · 资料", () => {
+  hh.classList.add("happy");
+  setFace("yeah");
+  bubble(hh, 0, -262, "耶！");
+  setTimeout(() => { hh.classList.remove("happy"); setFace(bday ? "cheer" : night ? "sleep" : "smile"); openSheet("profile", hh); }, reduce ? 0 : 800);
+});
+
+function bubble(parent, x, y, text, ms = 1100) {
+  const w = [...text].length * 30 + 36;
+  const b = el("g", { class: "bubble cut-s", transform: `translate(${x} ${y})` }, parent);
+  el("rect", { x: -w / 2, y: -44, width: w, height: 50, rx: 25, fill: "#FFF6E8" }, b);
+  el("path", { d: "M-8 4 L0 18 L8 4Z", fill: "#FFF6E8" }, b);
+  const t = el("text", { x: 0, y: -8, "text-anchor": "middle" }, b);
+  t.textContent = text;
+  setTimeout(() => b.remove(), ms);
+}
+
+/* little samoyed */
+const dog = el("g", {}, near);
+const dogFlip = el("g", {}, dog);
+const dl = el("g", { class: "lift" }, dogFlip);
+pic(IMG.dog, -48, -84, 96, 87, dl, "cut-s");
+register(dog, "小萨摩耶 · 小故事", () => {
+  dogPause = 2;
+  bubble(dog, 0, -100, "汪！", 900);
+  setTimeout(() => openSheet("story", dog), reduce ? 0 : 500);
+});
+let dogX = 320, dogDir = 1, dogPause = 0;
+function placeDog(t) {
+  const bob = reduce || dogPause > 0 ? 0 : Math.abs(Math.sin(t / 140)) * -4;
+  dog.setAttribute("transform", `translate(${dogX} ${surf(dogX) + 6}) rotate(${tilt(dogX)}) translate(0 ${bob})`);
+  dogFlip.setAttribute("transform", `scale(${dogDir} 1)`);
+}
+
+/* layouts */
+const LAYOUT = {
+  wide: { vb: "0 0 1000 800", k: 1.45, honor: [235, 268], match: [785, 190], live: [895, 410], weibo: [108, 420], fog: [932, 486], comet: [[1080, 70], [-80, 150]] },
+  tall: { vb: "200 -230 600 1030", k: 1.25, honor: [360, -50], match: [668, -115], live: [700, 245], weibo: [288, 165], fog: [734, 322], comet: [[880, 40], [120, 100]] }
+};
+let L = LAYOUT.wide;
+const scene = $("scene");
+let px = 0, py = 0;
+function placePlanets(t) {
+  Object.values(planets).forEach(P => {
+    const [x, y] = L[P.key];
+    const b = reduce ? 0 : Math.sin(t / (1800 + P.depth * 900) + P.phase) * 5 * (1.2 - P.depth);
+    P.pos.setAttribute("transform", `translate(${(x + px * -16 * P.depth).toFixed(1)} ${(y + py * -9 * P.depth).toFixed(1)}) scale(${L.k})`);
+    P.bob.setAttribute("transform", `translate(0 ${b.toFixed(2)})`);
+  });
+  const M = planets.match;
+  if (!reduce) M.theta += .006;
+  const sn = Math.sin(M.theta), x = Math.cos(M.theta) * 86, y = sn * 20 + 4;
+  const s = .78 + .22 * sn;
+  M.tv.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);
+  const want = sn < 0 ? M.back : M.front;
+  if (M.tv.parentNode !== want) want.appendChild(M.tv);
+}
+function layout() {
+  L = innerWidth / innerHeight < .95 ? LAYOUT.tall : LAYOUT.wide;
+  scene.setAttribute("viewBox", L.vb);
+  fog.setAttribute("transform", `translate(${L.fog[0]} ${L.fog[1]}) scale(${L.k})`);
+  placePlanets(performance.now());
+  if (reduce) placeComet(.5);
+  refreshTags();
+}
+function placeComet(p) {
+  const [a, b] = L.comet;
+  const x = a[0] + (b[0] - a[0]) * p, y = a[1] + (b[1] - a[1]) * p - Math.sin(p * Math.PI) * 30;
+  comet.setAttribute("transform", `translate(${x} ${y})`);
+}
+let cometT = -1, nextComet = 3500;
+function stopComet() { if (!reduce) { cometT = -1; comet.style.opacity = 0; nextComet = 9000; } }
+comet.style.opacity = reduce ? 1 : 0;
+
+/* meteors */
+function meteor(tx, ty, onLand, dur = 950) {
+  const sx = tx + 420, sy = ty - 560;
+  const m = el("g", {}, mid);
+  const trail = el("line", { stroke: "#FFF3C8", "stroke-width": 4, "stroke-linecap": "round", opacity: .8 }, m);
+  const head = el("circle", { r: 7, fill: "#FFFFFF" }, m);
+  const t0 = performance.now();
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur), e = p * p;
+    const x = sx + (tx - sx) * e, y = sy + (ty - sy) * e;
+    head.setAttribute("cx", x); head.setAttribute("cy", y);
+    trail.setAttribute("x1", x); trail.setAttribute("y1", y);
+    trail.setAttribute("x2", x + 120 * (1 - p * .5)); trail.setAttribute("y2", y - 160 * (1 - p * .5));
+    if (p < 1) requestAnimationFrame(step);
+    else { m.remove(); if (onLand) { sparkle(tx, ty); onLand(); } }
+  }
+  if (reduce) { m.remove(); onLand && onLand(); } else requestAnimationFrame(step);
+}
+function sparkle(x, y) {
+  const g = el("g", {}, near);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    el("circle", { cx: x + Math.cos(a) * 18, cy: y - 10 + Math.sin(a) * 14, r: 3, fill: "#FFE7A3" }, g);
+  }
+  setTimeout(() => g.remove(), 500);
+}
+
+/* main loop */
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(60, now - last); last = now;
+  if (!reduce) {
+    if (dogPause > 0) dogPause -= dt / 1000;
+    else {
+      dogX += dogDir * dt * .03;
+      if (dogX > 420) { dogX = 420; dogDir = -1; dogPause = 1.4; }
+      if (dogX < 250) { dogX = 250; dogDir = 1; dogPause = 1.4; }
+    }
+    if (cometT < 0) {
+      nextComet -= dt;
+      if (nextComet <= 0 && sheetWrap.hidden) { cometT = 0; comet.style.opacity = 1; }
+    } else {
+      cometT += dt / 7000;
+      if (cometT >= 1) { cometT = -1; comet.style.opacity = 0; nextComet = 8000 + Math.random() * 6000; }
+      else placeComet(cometT);
+    }
+  }
+  placeDog(now);
+  placePlanets(now);
+  HOT.forEach(h => { if (h.tag.classList.contains("on")) placeTag(h); });
+  requestAnimationFrame(frame);
+}
+
+addEventListener("pointermove", e => {
+  if (reduce || e.pointerType !== "mouse") return;
+  const dx = e.clientX / innerWidth - .5, dy = e.clientY / innerHeight - .5;
+  px = dx; py = dy;
+  far.setAttribute("transform", `translate(${dx * -6} ${dy * -4})`);
+  skyFar.setAttribute("transform", `translate(${dx * -4} ${dy * -2})`);
+  skyMid.setAttribute("transform", `translate(${dx * -9} ${dy * -5})`);
+  skyNear.setAttribute("transform", `translate(${dx * -16} ${dy * -9})`);
+});
+
+/* countdown */
+function countdown() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let target = new Date(now.getFullYear(), 2, 5);
+  if (target < today) target = new Date(now.getFullYear() + 1, 2, 5);
+  const days = Math.round((target - today) / 86400000);
+  if (days === 0) { $("count").innerHTML = "今天是<b>3月5日</b>"; setBday(true); }
+  else $("days").textContent = days;
+}
+
+/* birthday mode */
+let bday = false, shower = null;
+function setBday(on) {
+  bday = on;
+  document.body.classList.toggle("bday", on);
+  $("banner").hidden = !on;
+  $("bdayBtn").setAttribute("aria-pressed", on);
+  $("bdayBtn").textContent = on ? "退出生日模式" : "预览 3.5 生日模式";
+  setFace(on ? "cheer" : night ? "sleep" : "smile");
+  clearInterval(shower);
+  if (on && !reduce) shower = setInterval(() => meteor(100 + Math.random() * 800, 200 + Math.random() * 400, null, 1300), 260);
+}
+$("bdayBtn").addEventListener("click", () => setBday(!bday));
+
+/* names toggle + first-visit intro */
+function setShowAll(on) {
+  showAll = on;
+  $("helpBtn").setAttribute("aria-pressed", on);
+  $("helpBtn").setAttribute("aria-label", on ? "隐藏名字" : "显示所有名字");
+  refreshTags();
+}
+$("helpBtn").addEventListener("click", () => setShowAll(!showAll));
+let toastTimer;
+function toast(msg, ms = 3200) {
+  const t = $("toast"); t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, ms);
+}
+function intro() {
+  let seen = false;
+  try { seen = localStorage.getItem("hh-intro") === "1"; localStorage.setItem("hh-intro", "1"); } catch (e) {}
+  if (seen) return;
+  setTimeout(() => {
+    dogPause = 4;
+    bubble(dog, 0, -100, "汪！都可以点哦", 3800);
+    setShowAll(true);
+    toast("想再看名字，就点左下角的 ?", 5000);
+    setTimeout(() => setShowAll(false), 5200);
+  }, 900);
+}
+
+/* sheets */
+const wishes = [
+  { name: "示例小海螺", text: "这里会显示大家写给耶耶的祝福。", color: "#F3A9BE" },
+  { name: "示例小海螺", text: "每留一条，星球上就会落下一颗流星，长出一朵玫瑰。", color: "#8FC9D9" }
+];
+const STAMP = '<span class="stamp">样稿 · 内容待收录</span>';
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const H = (src, t) => `<h2 id="sheetTitle"><img src="${src}" alt="">${t}</h2>`;
+const SECTIONS = {
+  profile: () => `${STAMP}<h2 id="sheetTitle">海大王 · 资料</h2><p class="sub">绘本主人公的小档案</p>
+    <div class="profile"><img src="${IMG.yeah}" alt="比耶的海大王">
+    <dl class="kv"><dt>选手ID</dt><dd>花海</dd><dt>本名</dt><dd>罗思源</dd><dt>生日</dt><dd>3月5日</dd><dt>粉丝名</dt><dd>小海螺</dd><dt>塑</dt><dd>萨摩耶塑，笑起来像萨摩耶</dd><dt>位置</dt><dd>待收录</dd></dl></div>
+    <div class="chips"><span class="chip">四元</span><span class="chip">耶耶</span><span class="chip">思源</span><span class="chip">狗播</span><span class="chip">花海海大王</span></div>`,
+  match: () => `${STAMP}${H(IMG.tv, "比赛回放")}<p class="sub">每一圈光环是一个赛季，每张戏票是一场比赛</p>
+    <div class="list"><p class="season">赛季名称待填</p>
+    ${[1, 2, 3].map(i => `<div class="card ticket"><div><h3>对局 ${i} · 对手待填</h3><p>日期 · 比分 · 一句话看点</p></div><span class="go">B站回放 →</span></div>`).join("")}</div>`,
+  honor: () => `${STAMP}${H(IMG.trophy, "荣誉")}<p class="sub">按时间排好，一颗一颗往上长</p>
+    <ol class="timeline">${["第一个荣誉", "第二个荣誉", "第三个荣誉"].map(h => `<li><div class="card"><h3>${h} · 名称待收录</h3><p>年份 · 赛事 · 当时的小故事</p></div></li>`).join("")}</ol>`,
+  live: () => `${STAMP}${H(liveOn ? IMG.lampOn : IMG.lampOff, "直播")}<p class="sub">他开播的时候，这盏灯会亮</p>
+    <span class="live">灯亮着 = 正在直播（示例状态）</span>
+    <div class="grid2">${[1, 2, 3, 4].map(i => `<div class="card"><div class="thumb"></div><h3>直播回放 ${i}</h3><p>日期 · 标题待填</p></div>`).join("")}</div>`,
+  weibo: () => `${STAMP}${H(IMG.mailbox, "微博")}<p class="sub">他寄给小海螺们的每一封信</p>
+    <div class="list">${[1, 2, 3].map(i => `<div class="card letter"><h3>年月日 · 第 ${i} 封</h3><p>微博原文待收录，可以附上配图和原链接。</p></div>`).join("")}</div>`,
+  quote: () => `${STAMP}<h2 id="sheetTitle">彗星 · 语录</h2><p class="quote">“这里会随机出现一句花海说过的话”</p><p class="sub" style="text-align:center">下次彗星划过，会换一句</p>`,
+  story: () => `${STAMP}${H(IMG.dog, "小故事")}<p class="sub">小萨摩耶每次讲一个关于他的趣事</p>
+    <div class="card"><h3>小故事 #1</h3><p>在这里写一件花海的趣事：发生在什么时候、谁说了什么、为什么大家都记得。</p></div>`,
+  wish: () => `${STAMP}${H(IMG.conch, "小海螺 · 祝福")}<p class="sub">写给耶耶的话，会变成星球上的一朵玫瑰</p>
+    <div class="list">${wishes.map(w => `<div class="card wish"><i style="background:${w.color}"></i><div><h3>${esc(w.name)}</h3><p>${esc(w.text)}</p></div></div>`).join("")}</div>
+    <form id="wishForm" novalidate>
+      <label for="wishName">你的昵称</label><input type="text" id="wishName" maxlength="20" placeholder="比如：一只小海螺">
+      <label for="wishText">想对他说的话</label><textarea id="wishText" maxlength="200" placeholder="生日快乐，耶耶！"></textarea>
+      <label>选一只海螺</label>
+      <div class="conchs">${["#F3A9BE", "#8FC9D9", "#F2C25E", "#A9B4E8"].map((c, i) => `<label><input type="radio" name="conch" id="conch${i}" value="${c}" ${i ? "" : "checked"} aria-label="海螺颜色 ${i + 1}"><span style="background:${c}"></span></label>`).join("")}</div>
+      <p class="err" id="wishErr"></p>
+      <button class="submit" type="submit">寄出祝福</button>
+      <p class="sub" style="margin:0">样稿里的祝福只在这次打开时有效，正式版会存起来。</p>
+    </form>`
+};
+const sheetWrap = $("sheetWrap");
+let opener = null;
+function openSheet(key, from) {
+  opener = from;
+  HOT.forEach(h => h.hover = false); refreshTags();
+  $("sheetBody").innerHTML = SECTIONS[key]();
+  $("sheet").setAttribute("aria-labelledby", "sheetTitle");
+  sheetWrap.hidden = false;
+  $("closeBtn").focus();
+  if (key === "wish") bindWish();
+}
+function closeSheet() {
+  sheetWrap.hidden = true;
+  if (opener) opener.focus({ preventScroll: true });
+}
+$("closeBtn").addEventListener("click", closeSheet);
+sheetWrap.addEventListener("click", e => { if (e.target === sheetWrap) closeSheet(); });
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && !sheetWrap.hidden) closeSheet();
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("hot")) {
+    e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click"));
+  }
+});
+function bindWish() {
+  const f = $("wishForm"), err = $("wishErr");
+  ["wishName", "wishText"].forEach(id => $(id).addEventListener("input", () => err.textContent = ""));
+  f.addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("wishName").value.trim(), text = $("wishText").value.trim();
+    if (!name) { err.textContent = "先写一个昵称吧"; $("wishName").focus(); return; }
+    if (!text) { err.textContent = "写一句想对他说的话吧"; $("wishText").focus(); return; }
+    const color = f.querySelector("input[name=conch]:checked").value;
+    wishes.push({ name, text, color });
+    closeSheet();
+    const spots = [270, 285, 325, 368, 385, 430, 572, 700, 730, 770, 812, 835];
+    const x = spots[Math.floor(Math.random() * spots.length)] + (Math.random() * 8 - 4);
+    meteor(x, surf(x) - 20, () => { addRose(x, true); toast("你的祝福送到了，星球上多了一朵玫瑰"); });
+  });
+}
+
+/* background music: an original music-box loop made with Web Audio (placeholder until a real track is chosen) */
+const Music = (() => {
+  let ctx, master, timer, step = 0, nextT = 0, playing = false;
+  const BPM = 84, Q = 60 / BPM;
+  const mel = [76,79,84,79, 81,79,76,72, 77,81,84,81, 79,74,71,74, 76,79,84,86, 84,81,79,76, 77,76,74,72, 74,71,72,null];
+  const bass = [48,45,41,43,48,45,41,43];
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  function bell(m, t, vol, dur) {
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o1.type = "sine"; o2.type = "triangle";
+    o1.frequency.value = hz(m); o2.frequency.value = hz(m) * 2.005;
+    const g2 = ctx.createGain(); g2.gain.value = .18;
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + .008);
+    g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    o1.start(t); o2.start(t); o1.stop(t + dur + .05); o2.stop(t + dur + .05);
+  }
+  function schedule() {
+    while (nextT < ctx.currentTime + .25) {
+      const n = mel[step % mel.length];
+      if (n) bell(n, nextT, .22, 1.6);
+      if (step % 4 === 0) bell(bass[Math.floor(step / 4) % bass.length], nextT, .16, 2.4);
+      if (step % 4 === 2) bell(bass[Math.floor(step / 4) % bass.length] + 7, nextT, .08, 1.8);
+      if (step % 8 === 7) bell((n || 72) + 12, nextT + Q / 2, .05, .9);
+      nextT += Q; step++;
+    }
+  }
+  function start() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0;
+      const dly = ctx.createDelay(); dly.delayTime.value = .28;
+      const fb = ctx.createGain(); fb.gain.value = .32;
+      const wet = ctx.createGain(); wet.gain.value = .35;
+      master.connect(ctx.destination); master.connect(dly); dly.connect(fb); fb.connect(dly); dly.connect(wet); wet.connect(ctx.destination);
+    }
+    ctx.resume();
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.linearRampToValueAtTime(.55, ctx.currentTime + .8);
+    nextT = ctx.currentTime + .1;
+    timer = setInterval(schedule, 90); schedule();
+    playing = true; return true;
+  }
+  function stop() {
+    if (!ctx) return;
+    clearInterval(timer);
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0, ctx.currentTime + .5);
+    playing = false;
+  }
+  return { toggle() { return playing ? (stop(), false) : start(); } };
+})();
+$("musicBtn").addEventListener("click", () => {
+  const on = Music.toggle();
+  const b = $("musicBtn");
+  b.classList.toggle("on", !!on);
+  b.setAttribute("aria-pressed", !!on);
+  b.setAttribute("aria-label", on ? "暂停背景音乐" : "播放背景音乐");
+});
+
+layout();
+addEventListener("resize", layout);
+countdown();
+intro();
+requestAnimationFrame(frame);
+</script>
+
+</body>
+</html>
